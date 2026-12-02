@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: Required-only anyOf nullability
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    PresenceRegistrationSearchCriteria:
+      type: object
+      properties:
+        employer:
+          $ref: '#/components/schemas/Employer'
+        placeOfWork:
+          $ref: '#/components/schemas/PlaceOfWork'
+        nullableNote:
+          type: string
+          nullable: true
+    Employer:
+      type: object
+      properties:
+        enterpriseNumber:
+          type: string
+        foreignVatNumber:
+          type: string
+      anyOf:
+        - required: [enterpriseNumber]
+        - required: [foreignVatNumber]
+    PlaceOfWork:
+      type: object
+      properties:
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        description:
+          type: string
+      anyOf:
+        - required: [coordinates]
+        - required: [description]
+    Coordinates:
+      type: object
+      properties:
+        latitude:
+          type: number

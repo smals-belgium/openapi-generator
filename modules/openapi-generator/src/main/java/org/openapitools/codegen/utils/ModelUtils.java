@@ -2662,6 +2662,12 @@ public class ModelUtils {
         // if only one element left, simplify to just the element (schema)
         if (subSchemas.size() == 1) {
             Schema<?> subSchema = subSchemas.get(0);
+            // A required-only branch constrains its enclosing object; it cannot replace it.
+            if (subSchema.get$ref() == null && subSchema.getType() == null
+                    && (subSchema.getTypes() == null || subSchema.getTypes().isEmpty())
+                    && subSchema.getRequired() != null && !subSchema.getRequired().isEmpty()) {
+                return schema;
+            }
             // The parser may reuse a $ref schema instance in multiple locations. Clone the
             // remaining $ref before applying parent metadata so those locations stay isolated.
             if (subSchema.get$ref() != null) {
@@ -2707,7 +2713,7 @@ public class ModelUtils {
     /**
      * Check if the schema is of type 'null' or schema itself is pointing to null
      * <p>
-     * Return true if the schema's type is 'null' or not specified
+     * Return true if the schema's type is 'null' or it is recognized as an empty type-less schema.
      *
      * @param schema  Schema
      * @param openAPI OpenAPI
@@ -2740,7 +2746,8 @@ public class ModelUtils {
                 && "object".equals(schema.getType())
                 && Boolean.TRUE.equals(schema.getNullable())
                 && schema.get$ref() == null
-                && schema.getAdditionalProperties() == null) {
+                && schema.getAdditionalProperties() == null
+                && (schema.getRequired() == null || schema.getRequired().isEmpty())) {
             return true;
         }
 
@@ -2759,6 +2766,12 @@ public class ModelUtils {
             } else { // more than 1 type so must not be just null
                 return false;
             }
+        }
+
+        // A type-less required-only schema is a constraint, not a null type.
+        if (schema.getRequired() != null && !schema.getRequired().isEmpty()
+                && !"null".equals(schema.getType())) {
+            return false;
         }
 
         if (schema instanceof JsonSchema) { // 3.1 spec

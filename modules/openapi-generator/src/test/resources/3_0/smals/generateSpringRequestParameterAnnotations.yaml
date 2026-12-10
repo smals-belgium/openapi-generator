@@ -1,0 +1,105 @@
+openapi: 3.0.0
+info:
+  description: "Test Spring request parameter annotations for multipart, query, and URL-encoded form parameters."
+  version: "1.0"
+  title: Spring request parameter annotations
+paths:
+  /myObjects:
+    post:
+      operationId: uploadMyObject
+      tags:
+        - myObjects
+      parameters:
+        - name: queryValue
+          in: query
+          schema:
+            type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - myString
+              properties:
+                myObject:
+                  $ref: '#/components/schemas/MyObject'
+                myFile:
+                  type: string
+                  format: binary
+                myString:
+                  type: string
+                myByte:
+                  type: string
+                  format: byte
+                myPassword:
+                  type: string
+                  format: password
+                myDate:
+                  type: string
+                  format: date
+                myDateTime:
+                  type: string
+                  format: date-time
+                myUuid:
+                  type: string
+                  format: uuid
+                myBoolean:
+                  type: boolean
+                myInteger:
+                  type: integer
+                myInt32:
+                  type: integer
+                  format: int32
+                myInt64:
+                  type: integer
+                  format: int64
+                myNumber:
+                  type: number
+                myFloat:
+                  type: number
+                  format: float
+                myDouble:
+                  type: number
+                  format: double
+                myArray:
+                  type: array
+                  items:
+                    type: string
+                myStringMap:
+                  type: object
+                  additionalProperties:
+                    type: string
+                myObjectMap:
+                  type: object
+                  additionalProperties:
+                    $ref: '#/components/schemas/MyObject'
+                myFreeFormMap:
+                  type: object
+                  additionalProperties: true
+      responses:
+        200:
+          description: Very good response
+  /form:
+    post:
+      operationId: submitForm
+      tags:
+        - myObjects
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                formValue:
+                  type: string
+      responses:
+        200:
+          description: Very good response
+components:
+  schemas:
+    MyObject:
+      type: object
+      properties:
+        name:
+          type: string

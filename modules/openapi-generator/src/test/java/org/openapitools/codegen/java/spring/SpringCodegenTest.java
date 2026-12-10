@@ -814,7 +814,7 @@ public class SpringCodegenTest {
                 .assertParameterAnnotations()
                 .containsWithName("Valid")
                 .containsWithNameAndAttributes("Parameter", ImmutableMap.of("name", "\"status\"", "description", "\"\"", "required", "true"))
-                .containsWithNameAndAttributes("RequestParam", ImmutableMap.of("value", "\"status\"", "required", "true"))
+                .containsWithNameAndAttributes("RequestPart", ImmutableMap.of("value", "\"status\"", "required", "true"))
                 .toParameter().toMethod()
                 .assertParameter("file").hasType("MultipartFile")
                 .assertParameterAnnotations()
@@ -5649,7 +5649,7 @@ public class SpringCodegenTest {
         generator.opts(input).generate();
 
         assertFileContains(Paths.get(outputPath + "/src/main/java/org/openapitools/api/PetApi.java"),
-                "@Valid @RequestParam(value = \"additionalMetadata\", required = false) String additionalMetadata");
+                "@Valid @RequestPart(value = \"additionalMetadata\", required = false) String additionalMetadata");
     }
 
     @Test
@@ -6397,8 +6397,8 @@ public class SpringCodegenTest {
 
         assertFileContains(Paths.get(outputPath + "/src/main/java/org/openapitools/api/PetApi.java"),
                 // an Optional-wrapped scalar carries no cascade target, so no @Valid (avoids HV000271 on Optional)
-                "@RequestParam(value = \"additionalMetadata\", required = false) Optional<String> additionalMetadata",
-                "@Valid @RequestParam(value = \"length\", required = true) Integer length");
+                "@RequestPart(value = \"additionalMetadata\", required = false) Optional<String> additionalMetadata",
+                "@Valid @RequestPart(value = \"length\", required = true) Integer length");
     }
 
     @Test

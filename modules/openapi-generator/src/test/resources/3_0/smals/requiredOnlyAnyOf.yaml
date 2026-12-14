@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: Required-only anyOf nullability
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    OptionalReferences:
+      type: object
+      properties:
+        stringChoices:
+          $ref: '#/components/schemas/RequiredOnlyStringChoices'
+        nestedChoices:
+          $ref: '#/components/schemas/RequiredOnlyNestedChoices'
+        nullableString:
+          type: string
+          nullable: true
+    RequiredOnlyStringChoices:
+      type: object
+      properties:
+        firstChoice:
+          type: string
+        secondChoice:
+          type: string
+      anyOf:
+        - required: [firstChoice]
+        - required: [secondChoice]
+    RequiredOnlyNestedChoices:
+      type: object
+      properties:
+        nestedObject:
+          $ref: '#/components/schemas/NestedObject'
+        text:
+          type: string
+      anyOf:
+        - required: [nestedObject]
+        - required: [text]
+    NestedObject:
+      type: object
+      properties:
+        value:
+          type: number

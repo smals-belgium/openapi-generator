@@ -400,6 +400,20 @@ public class OpenAPINormalizerTest {
     }
 
     @Test
+    public void testRequiredOnlyAnyOfConstraintsDoNotMakeObjectNullable() {
+        OpenAPI openAPI = TestUtils.parseSpec("src/test/resources/3_0/smals/requiredOnlyAnyOf.yaml");
+        new OpenAPINormalizer(openAPI, Map.of(SIMPLIFY_ONE_OF_ANY_OF, "true")).normalize();
+
+        Schema stringChoices = openAPI.getComponents().getSchemas().get("RequiredOnlyStringChoices");
+        assertNull(stringChoices.getNullable());
+        assertNotNull(stringChoices.getProperties().get("firstChoice"));
+        assertNotNull(stringChoices.getProperties().get("secondChoice"));
+        assertEquals(stringChoices.getAnyOf().size(), 2);
+        assertEquals(((Schema) stringChoices.getAnyOf().get(0)).getRequired(), List.of("firstChoice"));
+        assertEquals(((Schema) stringChoices.getAnyOf().get(1)).getRequired(), List.of("secondChoice"));
+    }
+
+    @Test
     public void testOpenAPINormalizerSimplifyOneOfWithSingleRef() {
         OpenAPI openAPI = TestUtils.parseSpec("src/test/resources/3_0/simplifyOneOfAnyOf_test.yaml");
 
@@ -2264,4 +2278,3 @@ public class OpenAPINormalizerTest {
     }
 
 }
-

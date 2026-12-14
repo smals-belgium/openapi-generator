@@ -23,12 +23,12 @@ public class GenerateRequiredOnlyAnyOfNullabilityTest {
     public void shouldNotWrapNonNullableReferences(Generator generator) throws IOException {
         Map<String, File> files = generateFromContract(CONTRACT, generator,
                 Map.of("openApiNullable", true, "useBeanValidation", false));
-        JavaFileAssert model = JavaFileAssert.assertThat(files.get("PresenceRegistrationSearchCriteria.java"));
+        JavaFileAssert model = JavaFileAssert.assertThat(files.get("OptionalReferences.java"));
 
         assertAll(
-                () -> model.assertProperty("employer").withType("Employer"),
-                () -> model.assertProperty("placeOfWork").withType("PlaceOfWork"),
-                () -> model.assertProperty("nullableNote").withType("JsonNullable<String>"));
+                () -> model.assertProperty("stringChoices").withType("RequiredOnlyStringChoices"),
+                () -> model.assertProperty("nestedChoices").withType("RequiredOnlyNestedChoices"),
+                () -> model.assertProperty("nullableString").withType("JsonNullable<String>"));
     }
 
     @DisplayName("Disabling openApiNullable avoids JsonNullable wrappers")
@@ -37,11 +37,11 @@ public class GenerateRequiredOnlyAnyOfNullabilityTest {
     public void shouldDisableNullableWrappers(Generator generator) throws IOException {
         Map<String, File> files = generateFromContract(CONTRACT, generator,
                 Map.of("openApiNullable", false, "useBeanValidation", false));
-        JavaFileAssert model = JavaFileAssert.assertThat(files.get("PresenceRegistrationSearchCriteria.java"));
+        JavaFileAssert model = JavaFileAssert.assertThat(files.get("OptionalReferences.java"));
 
         assertAll(
-                () -> model.assertProperty("employer").withType("Employer"),
-                () -> model.assertProperty("placeOfWork").withType("PlaceOfWork"),
-                () -> model.assertProperty("nullableNote").withType("String"));
+                () -> model.assertProperty("stringChoices").withType("RequiredOnlyStringChoices"),
+                () -> model.assertProperty("nestedChoices").withType("RequiredOnlyNestedChoices"),
+                () -> model.assertProperty("nullableString").withType("String"));
     }
 }

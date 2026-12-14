@@ -5,38 +5,38 @@ info:
 paths: {}
 components:
   schemas:
-    PresenceRegistrationSearchCriteria:
+    OptionalReferences:
       type: object
       properties:
-        employer:
-          $ref: '#/components/schemas/Employer'
-        placeOfWork:
-          $ref: '#/components/schemas/PlaceOfWork'
-        nullableNote:
+        stringChoices:
+          $ref: '#/components/schemas/RequiredOnlyStringChoices'
+        nestedChoices:
+          $ref: '#/components/schemas/RequiredOnlyNestedChoices'
+        nullableString:
           type: string
           nullable: true
-    Employer:
+    RequiredOnlyStringChoices:
       type: object
       properties:
-        enterpriseNumber:
+        firstChoice:
           type: string
-        foreignVatNumber:
-          type: string
-      anyOf:
-        - required: [enterpriseNumber]
-        - required: [foreignVatNumber]
-    PlaceOfWork:
-      type: object
-      properties:
-        coordinates:
-          $ref: '#/components/schemas/Coordinates'
-        description:
+        secondChoice:
           type: string
       anyOf:
-        - required: [coordinates]
-        - required: [description]
-    Coordinates:
+        - required: [firstChoice]
+        - required: [secondChoice]
+    RequiredOnlyNestedChoices:
       type: object
       properties:
-        latitude:
+        nestedObject:
+          $ref: '#/components/schemas/NestedObject'
+        text:
+          type: string
+      anyOf:
+        - required: [nestedObject]
+        - required: [text]
+    NestedObject:
+      type: object
+      properties:
+        value:
           type: number

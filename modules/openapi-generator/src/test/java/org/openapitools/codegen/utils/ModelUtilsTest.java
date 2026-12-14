@@ -656,6 +656,88 @@ public class ModelUtilsTest {
     }
 
     @Test
+    public void requiredOnlySchemasAreNotNullTypes() {
+        OpenAPI openAPI = new OpenAPI();
+        Schema requiredOnly = new Schema<>().addRequiredItem("name");
+        JsonSchema requiredOnlyOpenApi31 = new JsonSchema();
+        requiredOnlyOpenApi31.addRequiredItem("name");
+
+        assertFalse(ModelUtils.isNullTypeSchema(openAPI, requiredOnly));
+        assertFalse(ModelUtils.isNullTypeSchema(openAPI, requiredOnlyOpenApi31));
+        assertTrue(ModelUtils.isNullTypeSchema(openAPI, new Schema<>().type("null")));
+        assertTrue(ModelUtils.isNullTypeSchema(openAPI, new Schema<>()));
+    }
+
+    @Test
+    public void looseNullableObjectWithRequiredIsNotNullType() {
+        boolean previous = ModelUtils.looseNullDefinitions;
+        try {
+            ModelUtils.looseNullDefinitions = true;
+            Schema nullableObject = new Schema<>().type("object").nullable(true);
+            Schema constrainedObject = new Schema<>().type("object").nullable(true).addRequiredItem("name");
+
+            assertTrue(ModelUtils.isNullTypeSchema(new OpenAPI(), nullableObject));
+            assertFalse(ModelUtils.isNullTypeSchema(new OpenAPI(), constrainedObject));
+        } finally {
+            ModelUtils.looseNullDefinitions = previous;
+        }
+    }
+
+    @Test
+    public void simplifyPreservesSingleRequiredOnlyBranch() {
+        for (boolean oneOf : List.of(false, true)) {
+            for (boolean withNull : List.of(false, true)) {
+                Schema requiredOnly = new Schema<>().addRequiredItem("name");
+                List<Schema> branches = new ArrayList<>();
+                branches.add(requiredOnly);
+                if (withNull) {
+                    branches.add(new Schema<>().type("null"));
+                }
+                Schema parent = new ObjectSchema().addProperties("name", new StringSchema());
+                if (oneOf) {
+                    parent.setOneOf(branches);
+                } else {
+                    parent.setAnyOf(branches);
+                }
+
+                Schema result = ModelUtils.simplifyOneOfAnyOfWithOnlyOneNonNullSubSchema(
+                        new OpenAPI(), parent, branches);
+
+                assertSame(result, parent, "The required-only branch must not replace its enclosing object");
+                assertNotNull(result.getProperties().get("name"));
+                assertEquals(branches.size(), 1);
+                assertSame(branches.get(0), requiredOnly);
+                assertEquals(requiredOnly.getRequired(), List.of("name"));
+                assertEquals(result.getNullable(), withNull ? Boolean.TRUE : null);
+            }
+        }
+    }
+
+    @Test
+    public void simplifyPreservesMultipleRequiredOnlyBranches() {
+        for (boolean oneOf : List.of(false, true)) {
+            Schema first = new Schema<>().addRequiredItem("first");
+            Schema second = new Schema<>().addRequiredItem("second");
+            List<Schema> branches = new ArrayList<>(List.of(first, second));
+            Schema parent = new ObjectSchema();
+            if (oneOf) {
+                parent.setOneOf(branches);
+            } else {
+                parent.setAnyOf(branches);
+            }
+
+            Schema result = ModelUtils.simplifyOneOfAnyOfWithOnlyOneNonNullSubSchema(
+                    new OpenAPI(), parent, branches);
+
+            assertSame(result, parent);
+            assertEquals(branches.size(), 2);
+            assertSame(branches.get(0), first);
+            assertSame(branches.get(1), second);
+            assertNull(result.getNullable());
+        }
+    }
+
+    @Test
     public void isNullTypeSchemaTest() {
         OpenAPI openAPI = TestUtils.parseSpec("src/test/resources/3_0/null_schema_test.yaml");
         Map<String, String> options = new HashMap<>();
